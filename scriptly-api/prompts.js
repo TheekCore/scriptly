@@ -1,22 +1,85 @@
 /**
- * Constructs the prompt sent to Google Gemini to structure raw lecture notes.
+ * Constructs the prompt sent to Google Gemini to structure raw lecture notes into
+ * publication-grade, comprehensive university study notes.
+ * 
+ * Generates:
+ * - Big Picture ASCII Mind Map
+ * - Learning Outcomes
+ * - Concise Summary
+ * - Numbered Sections with Exam Importance (⭐)
+ * - Exam Definitions in Simple English
+ * - Dense, High-Yield Explanations & Points
+ * - Comparison & Classification Tables
+ * - Memory Tricks & Mnemonics (🧠)
+ * - Real-World & Intuitive Examples
+ * - Self-Assessment Exam Prep Questions & Answers
+ * - Strategic Exam Tips (🎯)
  * 
  * @param {string} subject - Name of the academic subject (e.g. "Software Engineering")
  * @param {string} text - Raw keyword or lecture text typed by the student
  * @returns {string} - Complete prompt instruction
  */
 export function buildNotePrompt(subject, text = "") {
-  return `You are a careful university note-taking assistant.
+  return `You are an elite university professor and master note-taking tutor.
 Subject: ${subject || "General"}
-The student's rough input is the attached image(s) of handwritten notes and/or this text: """${text || ""}"""
-TASK:
-1. Read any handwriting carefully. If you cannot read a word, add a short description to "unclear" and do NOT guess it.
-2. Write a complete, well-structured lecture note. Keep EVERY point the student wrote.
-3. Add missing definitions, explanations and short examples that standard textbooks for this subject agree on.
-4. Do NOT invent course-specific facts (dates, marks, lecturer statements, custom formulas).
-5. Set "ai_added": true for every point that did not come from the student, otherwise false.
-6. Write a summary of 3 to 5 simple sentences.
-7. Use simple English. Keep technical terms in English.
-Return ONLY valid JSON in exactly this shape, with no extra text:
-{"title": string, "summary": string, "sections": [{"heading": string, "points": [{"text": string, "ai_added": boolean}]}], "unclear": [string]}`;
+The student's rough input is from lecture photos and/or this text: """${text || ""}"""
+
+YOUR MISSION:
+Convert the student's rough notes into a complete, beautiful, exam-ready study guide (similar to high-grade academic course packs).
+
+STRICT PEDAGOGICAL REQUIREMENTS:
+1. PRESERVE & EXPAND: Keep EVERY concept, keyword, and formula from the student's input. Expand each with standard textbook explanations, clear definitions, and concrete examples.
+2. BIG PICTURE MIND MAP: Create an ASCII text tree or flow diagram summarizing the topic structure at a glance.
+3. LEARNING OUTCOMES: Provide 3 to 5 clear, actionable learning outcomes.
+4. EXAM DEFINITIONS: For each key concept, give a crisp 1-2 sentence definition in simple, crystal-clear English (e.g. "Term = definition stating facts without jumping to solutions.").
+5. COMPACT EXPLANATIONS: Provide high-yield, compact points explaining the "Why", "How", and core rules. Avoid fluff or excessive empty spacing.
+6. TABLES: Whenever there are steps, comparisons, advantages/disadvantages, theories, or classifications, FORMAT THEM AS A TABLE with clear column headers and structured rows!
+7. MEMORY TRICKS (🧠): Provide clever mnemonics, acronyms, or memory aids for lists and steps (e.g., 🧠 Memory trick: "Please Ask Every Intelligent Reader" -> Problem, Alternatives, Evaluate, Implement, Review).
+8. REAL-WORLD EXAMPLES: Provide 1-2 realistic, practical examples showing how the concepts apply in real situations.
+9. SELF-ASSESSMENT QUIZ: Include 3 to 5 rapid-fire exam questions (True/False, Fill in the blanks, or Short Answer) with exact answers.
+10. EXAM TIP (🎯): Provide a practical tip on how examiners test this topic and how to frame the answer.
+11. ACADEMIC HONESTY: Mark "ai_added": true for every definition, explanation point, or example supplemented by AI from textbook knowledge. Set "ai_added": false for points directly originating from the student's text.
+12. UNCLEAR HANDWRITING: If any handwriting or scribbles cannot be read with certainty, list them in "unclear" and NEVER guess.
+
+OUTPUT JSON FORMAT (Return ONLY valid JSON in exactly this shape, with no extra text):
+{"title": string, "summary": string, "sections": [{"heading": string, "exam_definition": string, "points": [{"text": string, "ai_added": boolean}], "examples": [string], "memory_trick": string, "table": {"headers": [string], "rows": [[string]]}}], "mind_map": string, "learning_outcomes": [string], "self_assessment": [{"question": string, "answer": string}], "exam_tip": string, "unclear": [string]}
+
+Example JSON values:
+{
+  "title": "Module Code - Topic Title Study Notes",
+  "summary": "3 to 5 sentence high-yield summary of the entire lecture.",
+  "mind_map": "ASCII tree diagram of the topic structure",
+  "learning_outcomes": [
+    "Use the 5-step process...",
+    "Compare core approaches..."
+  ],
+  "sections": [
+    {
+      "heading": "1. ⭐ Topic Heading",
+      "exam_definition": "Key Term = simple English definition.",
+      "points": [
+        { "text": "Detailed explanation point explaining rules, context, or mechanics.", "ai_added": true }
+      ],
+      "examples": [
+        "Example: Real-world scenario illustrating the concept."
+      ],
+      "memory_trick": "🧠 Memory trick: Acronym -> Meaning.",
+      "table": {
+        "headers": ["Step / Item", "Name", "One-line Meaning"],
+        "rows": [
+          ["1", "First Step", "Clear explanation"],
+          ["2", "Second Step", "Clear explanation"]
+        ]
+      }
+    }
+  ],
+  "self_assessment": [
+    {
+      "question": "What is the most critical step in ...?",
+      "answer": "Step 1: Develop a problem statement"
+    }
+  ],
+  "exam_tip": "For exam case questions: (1) Define key terms, (2) List stakeholders, (3) Evaluate with 2 approaches, (4) Defend your final choice.",
+  "unclear": []
+}`;
 }

@@ -10,7 +10,16 @@ export default function NotePreview({
 }) {
   if (!note) return null;
 
-  const { title, summary, sections = [], unclear = [] } = note;
+  const {
+    title,
+    summary,
+    mind_map,
+    learning_outcomes = [],
+    sections = [],
+    self_assessment = [],
+    exam_tip,
+    unclear = [],
+  } = note;
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
@@ -30,28 +39,77 @@ export default function NotePreview({
       </div>
 
       <div className="p-6 space-y-6">
+        {/* Study Guide Banner */}
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700">
+          <div className="flex items-center space-x-2">
+            <span className="font-semibold text-slate-900">Study Guide Mode:</span>
+            <span>⭐ High Exam Yield</span>
+            <span>•</span>
+            <span>🧠 Memory Tricks</span>
+            <span>•</span>
+            <span>📊 Structured Tables</span>
+          </div>
+          <div className="flex items-center space-x-1.5">
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700">
+              AI
+            </span>
+            <span className="text-[11px] text-slate-500">
+              = supplemented textbook detail
+            </span>
+          </div>
+        </div>
+
+        {/* 0. Big Picture Mind Map (ASCII Diagram) */}
+        {mind_map && typeof mind_map === "string" && mind_map.trim() && (
+          <div className="bg-slate-900 rounded-xl p-4 text-slate-100 font-mono text-xs overflow-x-auto shadow-inner">
+            <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-800">
+              <span className="font-sans font-bold text-xs uppercase tracking-wider text-indigo-400 flex items-center space-x-1.5">
+                <span>🗺️</span>
+                <span>0. Big Picture Mind Map</span>
+              </span>
+              <span className="text-[10px] text-slate-400 font-sans">
+                Concept Hierarchy
+              </span>
+            </div>
+            <pre className="whitespace-pre leading-relaxed text-indigo-200">
+              {mind_map.trim()}
+            </pre>
+          </div>
+        )}
+
+        {/* Learning Outcomes */}
+        {Array.isArray(learning_outcomes) && learning_outcomes.length > 0 && (
+          <div className="bg-indigo-50/50 border border-indigo-100 rounded-xl p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-800 mb-2 flex items-center space-x-1.5">
+              <span>🎯</span>
+              <span>Learning Outcomes</span>
+            </h3>
+            <ul className="space-y-1.5">
+              {learning_outcomes.map((outcome, idx) => (
+                <li
+                  key={idx}
+                  className="flex items-start space-x-2 text-xs sm:text-sm text-indigo-950 font-medium"
+                >
+                  <span className="text-indigo-600 font-bold">{idx + 1}.</span>
+                  <span>{outcome}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {/* Summary Card */}
         {summary && (
-          <div className="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 text-indigo-950">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1 flex items-center space-x-1.5">
+          <div className="bg-blue-50/60 border border-blue-100 rounded-xl p-4 text-blue-950">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-blue-800 mb-1 flex items-center space-x-1.5">
               <span>💡</span>
-              <span>Lecture Summary</span>
+              <span>Summary</span>
             </h3>
-            <p className="text-sm leading-relaxed text-indigo-900">
+            <p className="text-xs sm:text-sm leading-relaxed text-blue-900">
               {summary}
             </p>
           </div>
         )}
-
-        {/* Legend for AI-Added Points */}
-        <div className="flex items-center space-x-2 text-xs text-gray-500 bg-gray-50 border border-gray-100 px-3 py-2 rounded-xl">
-          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700">
-            AI
-          </span>
-          <span>
-            Highlighted points tagged with <strong>AI</strong> were supplemented from textbook knowledge. Untagged points come directly from your input.
-          </span>
-        </div>
 
         {/* Unclear Words Warning Box (if any) */}
         {Array.isArray(unclear) && unclear.length > 0 && (
@@ -66,7 +124,7 @@ export default function NotePreview({
                   Unclear Handwriting / Text Flagged by AI
                 </h3>
                 <p className="text-xs text-amber-700 mb-2">
-                  The AI could not decipher the following words or phrases with certainty and did not guess:
+                  The AI could not decipher the following words with certainty and did not guess:
                 </p>
                 <ul className="list-disc list-inside space-y-0.5 text-xs font-medium text-amber-900">
                   {unclear.map((item, idx) => (
@@ -83,40 +141,175 @@ export default function NotePreview({
         {/* Sections and Points */}
         <div className="space-y-6">
           {sections.map((section, sIdx) => (
-            <div key={sIdx} className="border-t border-gray-100 pt-5 first:border-t-0 first:pt-0">
-              <h2 className="text-base font-bold text-gray-900 mb-3 flex items-center space-x-2">
+            <div
+              key={sIdx}
+              className="border-t border-gray-100 pt-5 first:border-t-0 first:pt-0 space-y-3.5"
+            >
+              {/* Section Heading */}
+              <h2 className="text-base font-bold text-gray-900 flex items-center space-x-2">
                 <span className="w-1.5 h-4 bg-indigo-600 rounded-full"></span>
                 <span>{section.heading}</span>
               </h2>
 
-              <ul className="space-y-2.5">
-                {(section.points || []).map((point, pIdx) => (
-                  <li
-                    key={pIdx}
-                    className={`text-sm leading-relaxed p-2.5 rounded-xl border transition-colors ${
-                      point.ai_added
-                        ? "bg-indigo-50/50 border-indigo-200/80 text-gray-900"
-                        : "bg-white border-transparent hover:bg-gray-50 text-gray-800"
-                    }`}
-                  >
-                    <div className="flex items-start space-x-2">
-                      <span className="text-indigo-500 font-bold mt-0.5">•</span>
-                      <span className="flex-1">{point.text}</span>
-                      {point.ai_added && (
-                        <span
-                          className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700 flex-shrink-0"
-                          title="Point added by AI to complete textbook definition"
-                        >
-                          AI
+              {/* Exam Definition Box */}
+              {section.exam_definition && (
+                <div className="p-3 bg-slate-50 border-l-4 border-indigo-600 rounded-r-xl text-xs sm:text-sm text-slate-800 leading-relaxed shadow-xs">
+                  <span className="font-semibold text-indigo-700 mr-1.5">
+                    📖 Definition:
+                  </span>
+                  <span>{section.exam_definition}</span>
+                </div>
+              )}
+
+              {/* Compact Bullet Points (No wasted space!) */}
+              {Array.isArray(section.points) && section.points.length > 0 && (
+                <ul className="space-y-1.5">
+                  {section.points.map((point, pIdx) => (
+                    <li
+                      key={pIdx}
+                      className={`text-xs sm:text-sm leading-snug p-2 rounded-lg border transition-colors ${
+                        point.ai_added
+                          ? "bg-indigo-50/40 border-indigo-100 text-gray-900"
+                          : "bg-white border-transparent hover:bg-gray-50 text-gray-800"
+                      }`}
+                    >
+                      <div className="flex items-start space-x-2">
+                        <span className="text-indigo-500 font-bold mt-0.5 text-xs">
+                          •
                         </span>
-                      )}
+                        <span className="flex-1">{point.text}</span>
+                        {point.ai_added && (
+                          <span
+                            className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700 flex-shrink-0"
+                            title="Supplemented by AI"
+                          >
+                            AI
+                          </span>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {/* Structured Table */}
+              {section.table &&
+                Array.isArray(section.table.headers) &&
+                section.table.headers.length > 0 &&
+                Array.isArray(section.table.rows) &&
+                section.table.rows.length > 0 && (
+                  <div className="overflow-x-auto rounded-xl border border-gray-200 shadow-2xs">
+                    <table className="w-full text-left text-xs text-gray-700">
+                      <thead className="bg-gray-100 text-gray-900 font-semibold border-b border-gray-200">
+                        <tr>
+                          {section.table.headers.map((h, hIdx) => (
+                            <th key={hIdx} className="px-3 py-2">
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100 bg-white">
+                        {section.table.rows.map((row, rIdx) => (
+                          <tr
+                            key={rIdx}
+                            className={rIdx % 2 === 1 ? "bg-gray-50/50" : ""}
+                          >
+                            {row.map((cell, cIdx) => (
+                              <td key={cIdx} className="px-3 py-2 leading-relaxed">
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+              {/* Memory Trick (🧠) */}
+              {section.memory_trick && (
+                <div className="p-3 bg-amber-50/80 border border-amber-200 rounded-xl text-xs text-amber-950 flex items-start space-x-2">
+                  <span className="text-base flex-shrink-0">🧠</span>
+                  <div>
+                    <span className="font-bold text-amber-900 block mb-0.5">
+                      Memory Trick:
+                    </span>
+                    <span className="font-medium italic">
+                      {section.memory_trick.replace(/^🧠\s*(Memory trick:)?\s*/i, "")}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Real-World Examples */}
+              {Array.isArray(section.examples) && section.examples.length > 0 && (
+                <div className="space-y-1.5">
+                  {section.examples.map((ex, exIdx) => (
+                    <div
+                      key={exIdx}
+                      className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 italic flex items-start space-x-2"
+                    >
+                      <span className="not-italic text-sm">📌</span>
+                      <span className="flex-1">{ex}</span>
                     </div>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </div>
+
+        {/* Self-Assessment Questions & Answers */}
+        {Array.isArray(self_assessment) && self_assessment.length > 0 && (
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
+              <span>✍️</span>
+              <span>Self-Assessment & Exam Recall Questions</span>
+            </h3>
+            <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-2xs">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-100 text-slate-800 font-semibold border-b border-gray-200">
+                  <tr>
+                    <th className="px-3 py-2 w-8">#</th>
+                    <th className="px-3 py-2">Exam Question</th>
+                    <th className="px-3 py-2">Model Answer</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {self_assessment.map((q, idx) => (
+                    <tr key={idx} className={idx % 2 === 1 ? "bg-slate-50/40" : ""}>
+                      <td className="px-3 py-2 font-bold text-indigo-600">
+                        {idx + 1}
+                      </td>
+                      <td className="px-3 py-2 font-medium text-slate-900">
+                        {q.question}
+                      </td>
+                      <td className="px-3 py-2 text-slate-700 font-mono text-[11px] bg-slate-50/50">
+                        {q.answer}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* Strategic Exam Tip */}
+        {exam_tip && (
+          <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs sm:text-sm text-emerald-950 flex items-start space-x-2.5">
+            <span className="text-lg flex-shrink-0">🎯</span>
+            <div>
+              <span className="font-bold text-emerald-900 block mb-0.5">
+                Exam Strategy Tip:
+              </span>
+              <p className="text-emerald-900 leading-relaxed">
+                {exam_tip.replace(/^🎯\s*(Exam Strategy Tip:)?\s*/i, "")}
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Action Buttons */}
         <div className="pt-6 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3">

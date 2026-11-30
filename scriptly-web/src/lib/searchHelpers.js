@@ -13,6 +13,7 @@ export function buildSearchText(title = "", summary = "", sections = []) {
 
   const headings = [];
   const points = [];
+  const extras = [];
 
   if (Array.isArray(sections)) {
     for (const section of sections) {
@@ -26,6 +27,26 @@ export function buildSearchText(title = "", summary = "", sections = []) {
           }
         }
       }
+      if (section?.exam_definition) {
+        extras.push(section.exam_definition.trim());
+      }
+      if (Array.isArray(section?.examples)) {
+        for (const ex of section.examples) {
+          if (typeof ex === "string") extras.push(ex.trim());
+        }
+      }
+      if (section?.memory_trick) {
+        extras.push(section.memory_trick.trim());
+      }
+      if (section?.table?.rows && Array.isArray(section.table.rows)) {
+        for (const row of section.table.rows) {
+          if (Array.isArray(row)) {
+            for (const cell of row) {
+              if (cell) extras.push(String(cell).trim());
+            }
+          }
+        }
+      }
     }
   }
 
@@ -34,6 +55,7 @@ export function buildSearchText(title = "", summary = "", sections = []) {
     safeSummary,
     ...headings,
     ...points,
+    ...extras,
   ]
     .filter(Boolean)
     .join(" ");

@@ -261,7 +261,7 @@ export default function UploadNote() {
   const selectedSubject = subjects.find((s) => s.id === selectedSubjectId);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-950 flex flex-col transition-colors">
       <Navbar />
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -269,7 +269,7 @@ export default function UploadNote() {
         <div className="mb-4">
           <Link
             to={selectedSubjectId ? `/subjects/${selectedSubjectId}` : "/"}
-            className="inline-flex items-center space-x-1.5 text-xs sm:text-sm font-medium text-indigo-600 hover:text-indigo-800"
+            className="inline-flex items-center space-x-1.5 text-xs sm:text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300"
           >
             <span>←</span>
             <span>Back to {selectedSubject ? selectedSubject.name : "Subjects"}</span>
@@ -288,13 +288,13 @@ export default function UploadNote() {
           />
         ) : (
           /* Upload Form View */
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8">
-            <div className="border-b border-gray-100 pb-4 mb-6">
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight flex items-center space-x-2">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800 shadow-sm dark:shadow-none p-6 sm:p-8">
+            <div className="border-b border-gray-100 dark:border-slate-800 pb-4 mb-6">
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-slate-100 tracking-tight flex items-center space-x-2">
                 <span>📸</span>
                 <span>Upload Lecture Notes</span>
               </h1>
-              <p className="text-xs sm:text-sm text-gray-500 mt-1">
+              <p className="text-xs sm:text-sm text-gray-500 dark:text-slate-400 mt-1">
                 Take photos of rough class notes or type keywords. Scriptly will structure them into clean study notes.
               </p>
             </div>
@@ -302,7 +302,7 @@ export default function UploadNote() {
             {/* Error Banner */}
             {errorMsg && (
               <div
-                className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm rounded-2xl flex items-start space-x-2.5"
+                className="mb-6 p-4 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300 text-xs sm:text-sm rounded-2xl flex items-start space-x-2.5"
                 role="alert"
               >
                 <span className="text-lg leading-none">⚠️</span>
@@ -315,12 +315,12 @@ export default function UploadNote() {
 
             {/* If user has no subjects created yet */}
             {!isLoadingSubjects && subjects.length === 0 ? (
-              <div className="text-center py-10 bg-indigo-50/50 rounded-2xl border border-dashed border-indigo-200 p-6">
+              <div className="text-center py-10 bg-indigo-50/50 dark:bg-indigo-950/30 rounded-2xl border border-dashed border-indigo-200 dark:border-indigo-800/60 p-6">
                 <span className="text-3xl block mb-2">📚</span>
-                <h3 className="text-base font-bold text-gray-900 mb-1">
+                <h3 className="text-base font-bold text-gray-900 dark:text-slate-100 mb-1">
                   You need a subject first!
                 </h3>
-                <p className="text-xs text-gray-600 mb-4 max-w-xs mx-auto">
+                <p className="text-xs text-gray-600 dark:text-slate-400 mb-4 max-w-xs mx-auto">
                   Before uploading lecture notes, create at least one subject (like "Software Engineering").
                 </p>
                 <Link
@@ -338,7 +338,7 @@ export default function UploadNote() {
                   <div>
                     <label
                       htmlFor="subject-select"
-                      className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5"
+                      className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-slate-300 mb-1.5"
                     >
                       Subject <span className="text-red-500">*</span>
                     </label>
@@ -347,7 +347,7 @@ export default function UploadNote() {
                       required
                       value={selectedSubjectId}
                       onChange={(e) => setSelectedSubjectId(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-xl text-gray-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition"
                     >
                       {subjects.map((sub) => (
                         <option key={sub.id} value={sub.id}>
@@ -361,7 +361,7 @@ export default function UploadNote() {
                   <div>
                     <label
                       htmlFor="lecture-date"
-                      className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5"
+                      className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-slate-300 mb-1.5"
                     >
                       Lecture Date <span className="text-red-500">*</span>
                     </label>
@@ -371,7 +371,7 @@ export default function UploadNote() {
                       required
                       value={lectureDate}
                       onChange={(e) => setLectureDate(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-xl text-gray-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition dark:[color-scheme:dark]"
                     />
                   </div>
                 </div>
@@ -379,10 +379,10 @@ export default function UploadNote() {
                 {/* Photo Capture Section */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-slate-300">
                       Class Photos ({imageFiles.length}/{MAX_IMAGES})
                     </label>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-gray-400 dark:text-slate-500">
                       Up to 5 photos (Auto-shrunk to 1600px)
                     </span>
                   </div>
@@ -420,7 +420,7 @@ export default function UploadNote() {
                       type="button"
                       disabled={isProcessing || imageFiles.length >= MAX_IMAGES}
                       onClick={() => cameraInputRef.current?.click()}
-                      className="min-h-[44px] flex items-center justify-center space-x-2 py-3 px-4 rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50 text-indigo-700 font-semibold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="min-h-[44px] flex items-center justify-center space-x-2 py-3 px-4 rounded-xl border-2 border-dashed border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/50 dark:bg-indigo-950/30 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     >
                       <span className="text-lg">📷</span>
                       <span>Take Photo</span>
@@ -430,7 +430,7 @@ export default function UploadNote() {
                       type="button"
                       disabled={isProcessing || imageFiles.length >= MAX_IMAGES}
                       onClick={() => galleryInputRef.current?.click()}
-                      className="min-h-[44px] flex items-center justify-center space-x-2 py-3 px-4 rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-gray-100 text-gray-700 font-semibold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="min-h-[44px] flex items-center justify-center space-x-2 py-3 px-4 rounded-xl border-2 border-dashed border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/70 hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-200 font-semibold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     >
                       <span className="text-lg">🖼️</span>
                       <span>Choose from Gallery</span>
@@ -443,7 +443,7 @@ export default function UploadNote() {
                       {imageFiles.map((img, idx) => (
                         <div
                           key={idx}
-                          className="relative group rounded-xl overflow-hidden border border-gray-200 bg-gray-100 aspect-square shadow-xs"
+                          className="relative group rounded-xl overflow-hidden border border-gray-200 dark:border-slate-700 bg-gray-100 dark:bg-slate-800 aspect-square shadow-xs"
                         >
                           <img
                             src={img.previewUrl}
@@ -472,11 +472,11 @@ export default function UploadNote() {
                   <div className="flex items-center justify-between mb-1.5">
                     <label
                       htmlFor="raw-text"
-                      className="block text-xs font-semibold uppercase tracking-wider text-gray-700"
+                      className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-slate-300"
                     >
                       Optional Typed Keywords or Shorthand
                     </label>
-                    <span className="text-[11px] text-gray-400">
+                    <span className="text-[11px] text-gray-400 dark:text-slate-500">
                       {rawText.length} / {MAX_TEXT_LENGTH} chars
                     </span>
                   </div>
@@ -487,19 +487,19 @@ export default function UploadNote() {
                     value={rawText}
                     onChange={(e) => setRawText(e.target.value)}
                     placeholder="e.g. Lecturer mentioned 3 core algorithms: Dijkstra, Bellman-Ford, Floyd-Warshall. Dijkstra uses priority queue..."
-                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-xl text-gray-900 dark:text-slate-100 text-sm placeholder-gray-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition"
                   />
                 </div>
 
                 {/* Processing Status Banner */}
                 {isProcessing && (
-                  <div className="p-4 bg-indigo-50 border border-indigo-100 rounded-2xl flex items-center space-x-3 text-sm text-indigo-900">
-                    <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin flex-shrink-0"></div>
+                  <div className="p-4 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/60 rounded-2xl flex items-center space-x-3 text-sm text-indigo-900 dark:text-indigo-200">
+                    <div className="w-5 h-5 border-2 border-indigo-600 dark:border-indigo-400 border-t-transparent rounded-full animate-spin flex-shrink-0"></div>
                     <div className="flex-1">
-                      <p className="font-semibold text-indigo-700">
+                      <p className="font-semibold text-indigo-700 dark:text-indigo-300">
                         Structuring your lecture note...
                       </p>
-                      <p className="text-xs text-indigo-600">
+                      <p className="text-xs text-indigo-600 dark:text-indigo-400">
                         {processingStatus || "Please wait while Gemini processes handwriting and definitions."}
                       </p>
                     </div>
@@ -511,7 +511,7 @@ export default function UploadNote() {
                   <button
                     type="submit"
                     disabled={isProcessing || (imageFiles.length === 0 && !rawText.trim())}
-                    className="w-full min-h-[48px] py-3 px-6 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 flex items-center justify-center space-x-2"
+                    className="w-full min-h-[48px] py-3 px-6 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 flex items-center justify-center space-x-2"
                   >
                     {isProcessing ? (
                       <>

@@ -6,6 +6,19 @@
     <title>Scriptly - Smart Lecture Notes</title>
     <meta name="description" content="Convert rough handwritten lecture notes and photos into clean, searchable, textbook-grade study notes with AI." />
     <meta name="theme-color" content="#4f46e5" />
+
+    <!-- Prevent flash of incorrect theme on page load -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("scriptly-theme");
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (stored === "dark" || (!stored && prefersDark)) {
+            document.documentElement.classList.add("dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
     
     <!-- PWA & Mobile Web App Meta -->
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -15,7 +28,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Scriptly" />
   </head>
-  <body class="bg-gray-50 text-gray-900 min-h-screen">
+  <body class="bg-gray-50 dark:bg-slate-950 text-gray-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -17,7 +17,7 @@ export default function SubjectCard({ subject, onToggleFavorite, onDelete }) {
   return (
     <div
       onClick={handleCardClick}
-      className="group relative bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden flex flex-col justify-between hover:border-gray-300"
+      className="group relative bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800 shadow-sm hover:shadow-md dark:shadow-none transition-all duration-200 cursor-pointer overflow-hidden flex flex-col justify-between hover:border-gray-300 dark:hover:border-slate-700"
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
@@ -43,7 +43,7 @@ export default function SubjectCard({ subject, onToggleFavorite, onDelete }) {
               style={{ backgroundColor: subject.color || "#6366f1" }}
               aria-hidden="true"
             />
-            <h2 className="text-base font-bold text-gray-900 truncate tracking-tight group-hover:text-indigo-600 transition-colors">
+            <h2 className="text-base font-bold text-gray-900 dark:text-slate-100 truncate tracking-tight group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
               {subject.name}
             </h2>
           </div>
@@ -55,7 +55,7 @@ export default function SubjectCard({ subject, onToggleFavorite, onDelete }) {
               e.stopPropagation(); // Prevent card navigation
               onToggleFavorite(subject.id, subject.is_favourite);
             }}
-            className="min-h-[44px] min-w-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-xl text-gray-400 hover:text-amber-500 hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors"
+            className="min-h-[44px] min-w-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-xl text-gray-400 dark:text-slate-500 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors"
             title={
               subject.is_favourite
                 ? "Remove from favourites"
@@ -71,7 +71,7 @@ export default function SubjectCard({ subject, onToggleFavorite, onDelete }) {
               className={`w-5 h-5 transition-transform active:scale-125 ${
                 subject.is_favourite
                   ? "text-amber-400 fill-amber-400"
-                  : "text-gray-300 hover:text-gray-400 fill-none"
+                  : "text-gray-300 dark:text-slate-600 hover:text-gray-400 dark:hover:text-slate-400 fill-none"
               }`}
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -83,8 +83,8 @@ export default function SubjectCard({ subject, onToggleFavorite, onDelete }) {
         </div>
 
         {/* Footer: Note count & Delete button */}
-        <div className="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-          <span className="inline-flex items-center font-medium bg-gray-50 px-2.5 py-1 rounded-md text-gray-600">
+        <div className="mt-5 pt-3 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between text-xs text-gray-500 dark:text-slate-400">
+          <span className="inline-flex items-center font-medium bg-gray-50 dark:bg-slate-800 px-2.5 py-1 rounded-md text-gray-600 dark:text-slate-300">
             📝 {noteCount} {noteCount === 1 ? "note" : "notes"}
           </span>
 
@@ -94,7 +94,7 @@ export default function SubjectCard({ subject, onToggleFavorite, onDelete }) {
               e.stopPropagation(); // Prevent card navigation
               onDelete(subject);
             }}
-            className="min-h-[44px] min-w-[44px] -mr-2 -mb-2 flex items-center justify-center rounded-xl text-gray-400 hover:text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors"
+            className="min-h-[44px] min-w-[44px] -mr-2 -mb-2 flex items-center justify-center rounded-xl text-gray-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors"
             title="Delete subject"
             aria-label={`Delete subject ${subject.name}`}
           >

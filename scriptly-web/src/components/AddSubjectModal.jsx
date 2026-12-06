@@ -63,16 +63,16 @@ export default function AddSubjectModal({ isOpen, onClose, onAdd }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs transition-opacity"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-xs transition-opacity"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-subject-title"
     >
-      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-gray-100">
-        <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-xl border border-gray-100 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-slate-800">
           <h3
             id="add-subject-title"
-            className="text-lg font-bold text-gray-900 flex items-center space-x-2"
+            className="text-lg font-bold text-gray-900 dark:text-slate-100 flex items-center space-x-2"
           >
             <span>📚</span>
             <span>Add New Subject</span>
@@ -81,7 +81,7 @@ export default function AddSubjectModal({ isOpen, onClose, onAdd }) {
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="min-h-[44px] min-w-[44px] -mr-2 flex items-center justify-center rounded-xl text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+            className="min-h-[44px] min-w-[44px] -mr-2 flex items-center justify-center rounded-xl text-gray-400 dark:text-slate-400 hover:text-gray-600 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
             aria-label="Close dialog"
           >
             ✕
@@ -89,7 +89,7 @@ export default function AddSubjectModal({ isOpen, onClose, onAdd }) {
         </div>
 
         {errorMsg && (
-          <div className="mt-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center space-x-2">
+          <div className="mt-4 p-3 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300 text-xs rounded-xl flex items-center space-x-2">
             <span>⚠️</span>
             <span>{errorMsg}</span>
           </div>
@@ -100,7 +100,7 @@ export default function AddSubjectModal({ isOpen, onClose, onAdd }) {
           <div>
             <label
               htmlFor="subject-name"
-              className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5"
+              className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-slate-300 mb-1.5"
             >
               Subject Name <span className="text-red-500">*</span>
             </label>
@@ -113,13 +113,13 @@ export default function AddSubjectModal({ isOpen, onClose, onAdd }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Software Engineering"
-              className="w-full min-h-[44px] px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+              className="w-full min-h-[44px] px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-xl text-gray-900 dark:text-slate-100 text-sm placeholder-gray-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 transition"
             />
           </div>
 
           {/* Color Selection (8 colors) */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-slate-300 mb-2">
               Subject Color
             </label>
             <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
@@ -132,7 +132,7 @@ export default function AddSubjectModal({ isOpen, onClose, onAdd }) {
                     onClick={() => setColor(c.hex)}
                     className={`min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-all ${
                       isSelected
-                        ? "ring-2 ring-offset-2 ring-indigo-600 scale-105 shadow-sm"
+                        ? "ring-2 ring-offset-2 dark:ring-offset-slate-900 ring-indigo-600 dark:ring-indigo-400 scale-105 shadow-sm"
                         : "hover:scale-105 opacity-80 hover:opacity-100"
                     }`}
                     style={{ backgroundColor: c.hex }}
@@ -163,14 +163,14 @@ export default function AddSubjectModal({ isOpen, onClose, onAdd }) {
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-slate-200 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 flex items-center space-x-2"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 dark:focus:ring-offset-slate-900 flex items-center space-x-2"
             >
               {isSubmitting ? (
                 <>

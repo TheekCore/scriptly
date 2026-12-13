@@ -83,3 +83,35 @@ Example JSON values:
   "unclear": []
 }`;
 }
+
+/**
+ * Constructs the prompt sent to Google Gemini to build Subject Memory Cards & Quiz.
+ * 
+ * @param {string} subject - Name of the academic subject
+ * @param {string} notesDigest - Condensed text summary of saved lecture notes in this subject
+ * @returns {string}
+ */
+export function buildStudyPackPrompt(subject, notesDigest = "") {
+  return `You are an expert university exam tutor creating active-recall Memory Cards and an exam-style Multiple-Choice Quiz.
+Subject: ${subject || "General"}
+Lecture Notes Digest from this subject:
+"""${notesDigest}"""
+
+YOUR TASK:
+Based ONLY on the subject notes provided above (plus standard textbook clarity), create:
+1. "flashcards": 8 to 12 concise Memory Cards covering key definitions, memory tricks/mnemonics, comparisons, and high-yield exam concepts.
+   - "front": A clear, crisp question or term prompt (e.g. "Define: Stakeholder" or "What are the 5 steps in the ethical decision process?").
+   - "back": Simple-English exam-ready answer (1-3 sentences).
+   - "hint": Optional short memory trick or mnemonic (or "" if none).
+   - "topic": Short topic/lecture label.
+2. "quiz": 6 to 10 challenging but fair Multiple-Choice Questions (MCQs) to test understanding.
+   - "question": Clear exam question.
+   - "options": Exactly 4 distinct plausible options (strings).
+   - "correctIndex": Integer 0, 1, 2, or 3 indicating the single correct option.
+   - "explanation": Crisp 1-2 sentence explanation of why the correct answer is right.
+   - "topic": Short topic/lecture label.
+
+Use simple English. Do NOT invent unrelated syllabus topics that are absent from the notes.
+Return ONLY valid JSON in exactly this shape, with no markdown codeblocks or extra text:
+{"flashcards": [{"front": string, "back": string, "hint": string, "topic": string}], "quiz": [{"question": string, "options": [string, string, string, string], "correctIndex": number, "explanation": string, "topic": string}]}`;
+}

@@ -93,3 +93,72 @@ export function validateNoteJsonShape(data) {
 
   return true;
 }
+
+const MAX_STUDY_DIGEST_LENGTH = 25000;
+
+/**
+ * Validates input payload for generating a subject Study Pack (Memory Cards & Quiz).
+ * 
+ * @param {string} notesDigest
+ * @returns {{ valid: boolean, error?: string }}
+ */
+export function validateStudyPackInput(notesDigest = "") {
+  const safeDigest = typeof notesDigest === "string" ? notesDigest.trim() : "";
+
+  if (!safeDigest) {
+    return {
+      valid: false,
+      error: "This subject needs at least one saved lecture note before generating cards and quizzes.",
+    };
+  }
+
+  if (safeDigest.length > MAX_STUDY_DIGEST_LENGTH) {
+    return {
+      valid: false,
+      error: `Study digest is too large (${safeDigest.length} chars). Maximum is ${MAX_STUDY_DIGEST_LENGTH} chars.`,
+    };
+  }
+
+  return { valid: true };
+}
+
+/**
+ * Validates that Gemini returned a well-formed Memory Cards + Quiz JSON payload.
+ * 
+ * @param {any} data
+ * @returns {boolean}
+ */
+export function validateStudyPackJsonShape(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return false;
+  }
+
+  if (!Array.isArray(data.flashcards) || data.flashcards.length === 0) {
+    return false;
+  }
+  for (const card of data.flashcards) {
+    if (!card || typeof card !== "object") return false;
+    if (typeof card.front !== "string" || !card.front.trim()) return false;
+    if (typeof card.back !== "string" || !card.back.trim()) return false;
+  }
+
+  if (!Array.isArray(data.quiz) || data.quiz.length === 0) {
+    return false;
+  }
+  for (const q of data.quiz) {
+    if (!q || typeof q !== "object") return false;
+    if (typeof q.question !== "string" || !q.question.trim()) return false;
+    if (!Array.isArray(q.options) || q.options.length !== 4) return false;
+    if (q.options.some((opt) => typeof opt !== "string" || !opt.trim())) return false;
+    if (
+      typeof q.correctIndex !== "number" ||
+      !Number.isInteger(q.correctIndex) ||
+      q.correctIndex < 0 ||
+      q.correctIndex > 3
+    ) {
+      return false;
+    }
+  }
+
+  return true;
+}

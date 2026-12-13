@@ -126,18 +126,29 @@ export default function SubjectDetails() {
                 </div>
               </div>
 
-              {/* Action Buttons: Export Combined PDF & Upload notes */}
+              {/* Action Buttons: Study Cards & Quiz, Export Combined PDF, Upload notes */}
               <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
                 {notes.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setIsCombinedPdfModalOpen(true)}
-                    className="min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:bg-indigo-200 border border-indigo-200 dark:border-indigo-800/70 transition-colors flex items-center justify-center space-x-1.5"
-                    title="Combine all notes in this subject into a single PDF"
-                  >
-                    <span>📚</span>
-                    <span>Export Combined PDF</span>
-                  </button>
+                  <>
+                    <Link
+                      to={`/subjects/${subject?.id}/study`}
+                      className="min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/70 transition-colors flex items-center justify-center space-x-1.5"
+                      title="Practice memory cards and quiz for this subject"
+                    >
+                      <span>🧠</span>
+                      <span>Cards & Quiz</span>
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsCombinedPdfModalOpen(true)}
+                      className="min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:bg-indigo-200 border border-indigo-200 dark:border-indigo-800/70 transition-colors flex items-center justify-center space-x-1.5"
+                      title="Combine all notes in this subject into a single PDF"
+                    >
+                      <span>📚</span>
+                      <span>Export Combined PDF</span>
+                    </button>
+                  </>
                 )}
 
                 <Link

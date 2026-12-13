@@ -1,20 +1,19 @@
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
-import { buildNotePrompt } from "../prompts.js";
-import { validateNoteJsonShape } from "./validator.js";
+import { buildNotePrompt, buildStudyPackPrompt } from "../prompts.js";
+import { validateNoteJsonShape, validateStudyPackJsonShape } from "./validator.js";
 import { withRetry } from "./retry.js";
 
 dotenv.config();
 
 /**
- * Calls Google Gemini using the official @google/genai SDK to structure notes.
- * Automatically retries with backoff and falls back to alternate flash models
- * if Google servers experience temporary high-demand (503) spikes.
+ * Shared Gemini JSON runner with model failover (for 503 high-demand spikes)
+ * and automatic retry backoff.
  * 
- * @param {{ files: Array, subject: string, text: string }} params
- * @returns {Promise<object>} Structured note JSON
+ * @param {{ contents: Array, validate: (data: any) => boolean, temperature?: number }} params
+ * @returns {Promise<object>}
  */
-export async function structureNoteWithGemini({ files = [], subject, text }) {
+async function callGeminiJson({ contents, validate, temperature = 0.2 }) {
   const apiKey = process.env.GEMINI_API_KEY;
   const configuredModel = process.env.GEMINI_MODEL;
 
@@ -25,22 +24,8 @@ export async function structureNoteWithGemini({ files = [], subject, text }) {
     throw new Error("GEMINI_MODEL environment variable is not set");
   }
 
-  // Initialize official Gemini SDK client
   const ai = new GoogleGenAI({ apiKey });
 
-  // 1. Convert multer image buffers to Gemini inlineData parts
-  const imageParts = (files || []).map((file) => ({
-    inlineData: {
-      mimeType: file.mimetype,
-      data: file.buffer.toString("base64"),
-    },
-  }));
-
-  // 2. Build the system/user prompt
-  const promptText = buildNotePrompt(subject, text);
-  const contents = [...imageParts, { text: promptText }];
-
-  // Candidate models: configured model first, followed by reliable flash models
   const candidateModels = Array.from(
     new Set([configuredModel, "gemini-3.5-flash-lite", "gemini-3.5-flash"])
   );
@@ -49,13 +34,13 @@ export async function structureNoteWithGemini({ files = [], subject, text }) {
 
   for (const modelName of candidateModels) {
     try {
-      return await withRetry(async (attempt) => {
+      return await withRetry(async () => {
         const response = await ai.models.generateContent({
           model: modelName,
           contents,
           config: {
             responseMimeType: "application/json",
-            temperature: 0.2, // Low temperature for high factual accuracy
+            temperature,
           },
         });
 
@@ -71,8 +56,7 @@ export async function structureNoteWithGemini({ files = [], subject, text }) {
           throw new Error(`Failed to parse AI response as JSON: ${parseErr.message}`);
         }
 
-        // Validate output shape
-        if (!validateNoteJsonShape(parsed)) {
+        if (!validate(parsed)) {
           throw new Error("Gemini returned JSON with missing or invalid fields");
         }
 
@@ -80,9 +64,45 @@ export async function structureNoteWithGemini({ files = [], subject, text }) {
       }, [1500, 3000]);
     } catch (err) {
       lastError = err;
-      console.warn(`[Gemini Pipeline] Model ${modelName} failed (${err.status || err.message}). Attempting next candidate...`);
+      console.warn(
+        `[Gemini Pipeline] Model ${modelName} failed (${err.status || err.message}). Attempting next candidate...`
+      );
     }
   }
 
   throw lastError;
+}
+
+/**
+ * Calls Google Gemini using the official @google/genai SDK to structure lecture notes.
+ */
+export async function structureNoteWithGemini({ files = [], subject, text }) {
+  const imageParts = (files || []).map((file) => ({
+    inlineData: {
+      mimeType: file.mimetype,
+      data: file.buffer.toString("base64"),
+    },
+  }));
+
+  const promptText = buildNotePrompt(subject, text);
+  const contents = [...imageParts, { text: promptText }];
+
+  return callGeminiJson({
+    contents,
+    validate: validateNoteJsonShape,
+    temperature: 0.2,
+  });
+}
+
+/**
+ * Calls Google Gemini to generate subject-wide Memory Cards and an MCQ Quiz
+ * from a digest of saved lecture notes.
+ */
+export async function generateStudyPackWithGemini({ subject, notesDigest }) {
+  const promptText = buildStudyPackPrompt(subject, notesDigest);
+  return callGeminiJson({
+    contents: [{ text: promptText }],
+    validate: validateStudyPackJsonShape,
+    temperature: 0.3,
+  });
 }

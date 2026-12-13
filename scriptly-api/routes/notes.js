@@ -2,28 +2,50 @@ import { Router } from "express";
 import multer from "multer";
 import { requireAuth } from "../middleware/auth.js";
 import { upload } from "../middleware/upload.js";
-import { validateNoteInput } from "../utils/validator.js";
-import { structureNoteWithGemini } from "../utils/gemini.js";
+import { validateNoteInput, validateStudyPackInput } from "../utils/validator.js";
+import { structureNoteWithGemini, generateStudyPackWithGemini } from "../utils/gemini.js";
 
 const router = Router();
+const DAILY_AI_LIMIT = 30;
+
+/**
+ * Checks whether the authenticated user is within their 30 requests/day AI limit.
+ */
+async function isWithinDailyQuota(userSupabase) {
+  const startOfToday = new Date();
+  startOfToday.setUTCHours(0, 0, 0, 0);
+
+  const { count, error } = await userSupabase
+    .from("ai_calls")
+    .select("*", { count: "exact", head: true })
+    .gte("created_at", startOfToday.toISOString());
+
+  if (error) {
+    console.error("Failed to query ai_calls quota:", error.message);
+    return true;
+  }
+
+  return !(typeof count === "number" && count >= DAILY_AI_LIMIT);
+}
+
+/**
+ * Logs one AI call in Supabase ai_calls for rate-limit accounting.
+ */
+async function logAiCall(userSupabase, userId) {
+  try {
+    await userSupabase.from("ai_calls").insert([{ user_id: userId }]);
+  } catch (logErr) {
+    console.warn("Could not record ai_calls log entry:", logErr.message);
+  }
+}
 
 /**
  * POST /api/notes/structure
  * Generates structured lecture notes from uploaded images and/or text using Google Gemini.
- * Follows strict order of execution:
- * 1. Auth check (Bearer token)
- * 2. Rate limit check (max 30 requests per user per day in ai_calls)
- * 3. Input validation
- * 4. Gemini API invocation
- * 5. Schema verification & retries
- * 6. Record call in ai_calls and return 200 JSON
- * 7. Error handling (returns 502 on AI failure, never crashes)
  */
 router.post(
   "/notes/structure",
-  // Step 1: Check Authorization
   requireAuth,
-  // Handle multipart form data with Multer memory storage
   (req, res, next) => {
     upload.array("files", 5)(req, res, (err) => {
       if (err instanceof multer.MulterError) {
@@ -54,26 +76,14 @@ router.post(
   },
   async (req, res) => {
     try {
-      // Step 2: Rate limit check (Max 30 AI requests per user per day)
-      const startOfToday = new Date();
-      startOfToday.setUTCHours(0, 0, 0, 0);
-
-      const { count, error: countError } = await req.userSupabase
-        .from("ai_calls")
-        .select("*", { count: "exact", head: true })
-        .gte("created_at", startOfToday.toISOString());
-
-      if (countError) {
-        console.error("Failed to query ai_calls quota:", countError.message);
-        // If quota check table fails, allow through or handle gracefully
-      } else if (typeof count === "number" && count >= 30) {
+      const allowed = await isWithinDailyQuota(req.userSupabase);
+      if (!allowed) {
         return res.status(429).json({
           error: "DAILY_LIMIT",
           message: "Daily AI limit reached. Try again tomorrow.",
         });
       }
 
-      // Step 3: Input validation
       const files = req.files || [];
       const text = req.body?.text || "";
       const subject = req.body?.subject || "General";
@@ -86,7 +96,6 @@ router.post(
         });
       }
 
-      // Step 4 & 5: Call Gemini with low temperature and retry
       let structuredJson;
       try {
         structuredJson = await structureNoteWithGemini({
@@ -96,24 +105,13 @@ router.post(
         });
       } catch (aiErr) {
         console.error("Gemini AI generation failed after retries:", aiErr.message);
-        // Step 7: AI failed
         return res.status(502).json({
           error: "AI_FAILED",
           message: "The AI service was unable to structure your note. Please try again.",
         });
       }
 
-      // Step 6: Insert one row into ai_calls and return JSON
-      try {
-        await req.userSupabase.from("ai_calls").insert([
-          {
-            user_id: req.user.id,
-          },
-        ]);
-      } catch (logErr) {
-        console.warn("Could not record ai_calls log entry:", logErr.message);
-      }
-
+      await logAiCall(req.userSupabase, req.user.id);
       return res.status(200).json(structuredJson);
     } catch (unexpectedErr) {
       console.error("Unexpected server error:", unexpectedErr.message);
@@ -124,5 +122,55 @@ router.post(
     }
   }
 );
+
+/**
+ * POST /api/notes/study-pack
+ * Generates interactive Memory Cards (flashcards) and an MCQ Quiz for an entire subject.
+ */
+router.post("/notes/study-pack", requireAuth, async (req, res) => {
+  try {
+    const allowed = await isWithinDailyQuota(req.userSupabase);
+    if (!allowed) {
+      return res.status(429).json({
+        error: "DAILY_LIMIT",
+        message: "Daily AI limit reached. Try again tomorrow.",
+      });
+    }
+
+    const subject = req.body?.subject || "General";
+    const notesDigest = req.body?.notesDigest || "";
+
+    const validation = validateStudyPackInput(notesDigest);
+    if (!validation.valid) {
+      return res.status(400).json({
+        error: "BAD_INPUT",
+        message: validation.error,
+      });
+    }
+
+    let studyPack;
+    try {
+      studyPack = await generateStudyPackWithGemini({
+        subject,
+        notesDigest,
+      });
+    } catch (aiErr) {
+      console.error("Gemini Study Pack generation failed:", aiErr.message);
+      return res.status(502).json({
+        error: "AI_FAILED",
+        message: "The AI service could not generate memory cards and quiz right now. Please try again.",
+      });
+    }
+
+    await logAiCall(req.userSupabase, req.user.id);
+    return res.status(200).json(studyPack);
+  } catch (unexpectedErr) {
+    console.error("Unexpected server error in /notes/study-pack:", unexpectedErr.message);
+    return res.status(500).json({
+      error: "INTERNAL_ERROR",
+      message: "An unexpected server error occurred.",
+    });
+  }
+});
 
 export default router;

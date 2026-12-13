@@ -1,7 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
-import { validateNoteInput, validateNoteJsonShape } from "../utils/validator.js";
+import {
+  validateNoteInput,
+  validateNoteJsonShape,
+  validateStudyPackInput,
+  validateStudyPackJsonShape,
+} from "../utils/validator.js";
 import { withRetry } from "../utils/retry.js";
-import { buildNotePrompt } from "../prompts.js";
+import { buildNotePrompt, buildStudyPackPrompt } from "../prompts.js";
 
 describe("Input Validation (validateNoteInput)", () => {
   it("rejects when both files and text are empty", () => {
@@ -179,5 +184,75 @@ describe("Prompt Builder (buildNotePrompt)", () => {
     expect(prompt).toContain('"ai_added": true');
     expect(prompt).toContain('{"title": string, "summary": string, "sections":');
     expect(prompt).toContain('"unclear": [string]');
+  });
+});
+
+describe("Study Pack Validation & Prompt (Memory Cards + Quiz)", () => {
+  it("rejects empty notesDigest in validateStudyPackInput", () => {
+    const res = validateStudyPackInput("   ");
+    expect(res.valid).toBe(false);
+    expect(res.error).toMatch(/at least one saved lecture note/i);
+  });
+
+  it("accepts a valid study digest", () => {
+    const res = validateStudyPackInput("Topic: OSI Model\n7 layers handle networking.");
+    expect(res.valid).toBe(true);
+  });
+
+  it("validates well-formed flashcards and MCQ quiz JSON shape", () => {
+    const validPack = {
+      flashcards: [
+        {
+          front: "What does TCP stand for?",
+          back: "Transmission Control Protocol.",
+          hint: "Reliable connection-oriented protocol",
+          topic: "Transport Layer",
+        },
+      ],
+      quiz: [
+        {
+          question: "Which layer handles routing?",
+          options: ["Physical", "Data Link", "Network", "Application"],
+          correctIndex: 2,
+          explanation: "The Network layer (Layer 3) performs IP addressing and routing.",
+          topic: "OSI Model",
+        },
+      ],
+    };
+    expect(validateStudyPackJsonShape(validPack)).toBe(true);
+  });
+
+  it("rejects quiz items with wrong option count or out-of-range correctIndex", () => {
+    const badPack = {
+      flashcards: [{ front: "Q", back: "A" }],
+      quiz: [
+        {
+          question: "Test?",
+          options: ["A", "B", "C"],
+          correctIndex: 0,
+        },
+      ],
+    };
+    expect(validateStudyPackJsonShape(badPack)).toBe(false);
+
+    const badIndex = {
+      flashcards: [{ front: "Q", back: "A" }],
+      quiz: [
+        {
+          question: "Test?",
+          options: ["A", "B", "C", "D"],
+          correctIndex: 4,
+        },
+      ],
+    };
+    expect(validateStudyPackJsonShape(badIndex)).toBe(false);
+  });
+
+  it("builds study pack prompt including subject and strict JSON format", () => {
+    const prompt = buildStudyPackPrompt("Database Systems", "ACID properties summary");
+    expect(prompt).toContain("Subject: Database Systems");
+    expect(prompt).toContain("ACID properties summary");
+    expect(prompt).toContain('"flashcards"');
+    expect(prompt).toContain('"correctIndex"');
   });
 });

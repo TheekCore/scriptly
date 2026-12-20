@@ -9,25 +9,26 @@ dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 3000;
-const webOrigin = process.env.WEB_ORIGIN || "http://localhost:5173";
 
 // Restrict CORS to allow requests from our frontend, localhost, and local network devices
 const allowedOrigins = (process.env.WEB_ORIGIN || "http://localhost:5173")
   .split(",")
-  .map((o) => o.trim());
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps, curl, Postman)
       if (!origin) return callback(null, true);
+      const cleanOrigin = origin.replace(/\/+$/, "");
       if (
-        allowedOrigins.includes(origin) ||
-        origin.startsWith("http://localhost:") ||
-        origin.startsWith("http://127.0.0.1:") ||
-        origin.startsWith("http://192.168.") ||
-        origin.startsWith("http://172.") ||
-        origin.startsWith("http://10.")
+        allowedOrigins.includes(cleanOrigin) ||
+        cleanOrigin.startsWith("http://localhost:") ||
+        cleanOrigin.startsWith("http://127.0.0.1:") ||
+        cleanOrigin.startsWith("http://192.168.") ||
+        cleanOrigin.startsWith("http://172.") ||
+        cleanOrigin.startsWith("http://10.")
       ) {
         return callback(null, true);
       }

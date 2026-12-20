@@ -19,5 +19,5 @@ export function getBackendUrl() {
     backendUrl = `${window.location.protocol}//${window.location.hostname}:3000`;
   }
 
-  return backendUrl;
+  return backendUrl.replace(/\/+$/, "");
 }

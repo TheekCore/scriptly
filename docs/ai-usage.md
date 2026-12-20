@@ -185,3 +185,18 @@ This log records how artificial intelligence tools were used throughout the deve
   - Fixed shared vertical `y` cursor pagination bug in `pdf.js` and verified multi-page output via automated Vitest assertions.
   - Verified **23 backend unit tests**, **46 frontend unit tests** (**69 total passing**), and clean Vite production build.
 
+---
+
+## Milestone 10: Production Deployment & ICT Expo 5.0 Demo Prep
+
+- **Date:** 2026-12-20
+- **What was generated:**
+  - Vercel SPA rewrite and Service Worker cache header config (`scriptly-web/vercel.json`).
+  - Trailing-slash normalization for production `WEB_ORIGIN` CORS (`scriptly-api/server.js`) and `VITE_API_URL` (`scriptly-web/src/lib/apiHelpers.js`).
+  - Vite vendor chunk splitting (`scriptly-web/vite.config.js`) resolving > 500 kB bundle warnings.
+  - Complete production deployment, smoke-test, and QR code guide (`docs/deployment/deployment-guide.md`).
+  - Sprint report (`docs/sprints/sprint-10.md`).
+- **What was verified & adapted:**
+  - Verified zero-warning chunked Vite build (`index-*.js` reduced to `145.72 kB`, `32.45 kB` gzip).
+  - Re-verified all 23 backend and 46 frontend unit tests pass after final edits.
+

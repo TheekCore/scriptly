@@ -1,0 +1,44 @@
+@startuml Scriptly Use Case Diagram
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "University Student" as Student
+actor "Supabase Auth & DB" as Supabase
+actor "Google Gemini AI" as Gemini
+
+rectangle "Scriptly PWA System" {
+  usecase "UC1: Register / Log In / Log Out" as UC1
+  usecase "UC2: Manage Subjects\n(Create, Favourite, Color, Delete)" as UC2
+  usecase "UC3: Capture / Upload Notes\n(Camera, Gallery, Keywords)" as UC3
+  usecase "UC4: AI Structure & Enrich Notes\n(Mind Map, Tables, Tricks, (AI) Tags)" as UC4
+  usecase "UC5: Enforce Daily AI Quota\n(Max 30 Calls/Day)" as UC5
+  usecase "UC6: View & Inline-Edit Saved Notes" as UC6
+  usecase "UC7: Search Notes\n(In-Subject & Global Search)" as UC7
+  usecase "UC8: Export Single or Combined\nSubject Study PDF" as UC8
+  usecase "UC9: Study with Memory Cards\n& Practice MCQ Quiz" as UC9
+  usecase "UC10: Toggle Dark Mode &\nInstall PWA" as UC10
+}
+
+Student --> UC1
+Student --> UC2
+Student --> UC3
+Student --> UC6
+Student --> UC7
+Student --> UC8
+Student --> UC9
+Student --> UC10
+
+UC1 ..> Supabase : authenticates JWT
+UC2 ..> Supabase : RLS CRUD
+UC3 ..> UC4 : triggers
+UC3 ..> Supabase : stores compressed photos
+UC4 ..> UC5 : "<<include>>"
+UC4 --> Gemini : multimodal JSON request
+UC5 ..> Supabase : checks ai_calls count
+UC6 ..> Supabase : updates note & search_text
+UC7 ..> Supabase : ilike query on search_text
+UC9 ..> Gemini : optional AI quiz & cards
+UC9 ..> UC5 : "<<include>>"
+
+@enduml

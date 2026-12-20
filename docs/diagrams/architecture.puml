@@ -1,0 +1,50 @@
+@startuml Scriptly System Architecture
+title Scriptly - Production Deployment & Component Architecture
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+node "Student Device (Browser / Mobile PWA)" {
+  component "Scriptly Web App\n(React 18 + Vite + Tailwind CSS v4)" as WebApp {
+    [AuthContext & ThemeContext]
+    [Canvas Image Compressor\n(1600px JPEG)]
+    [PDF Engine\n(jsPDF + AutoTable)]
+    [Study Deck & MCQ Quiz]
+    [Service Worker\n(sw.js + manifest)]
+  }
+}
+
+cloud "Vercel Edge / CDN" {
+  [Static Frontend Hosting\n(scriptly-web dist/)]
+}
+
+cloud "Render Web Service" {
+  node "Scriptly Backend API (Node.js + Express)" as ApiServer {
+    [Auth Middleware\n(requireAuth + ws)]
+    [Multer Memory Upload\n(max 5 files, 8MB)]
+    [Daily Quota Guard\n(<= 30 calls/day)]
+    [Gemini Pipeline\n(Retry + Failover)]
+  }
+}
+
+cloud "Supabase Cloud Platform" {
+  database "PostgreSQL + RLS\n(profiles, subjects, notes,\nai_calls, timetable_slots)" as DB
+  [Supabase Auth\n(JWT Tokens)] as SupaAuth
+  folder "Private Storage Bucket\n('uploads' signed URLs)" as Storage
+}
+
+cloud "Google Cloud AI" {
+  [Google Gemini API\n(@google/genai JSON Mode)] as Gemini
+}
+
+WebApp ..> [Static Frontend Hosting\n(scriptly-web dist/)] : served from
+WebApp --> SupaAuth : Sign up / Sign in / JWT
+WebApp --> DB : Direct RLS CRUD & Search
+WebApp --> Storage : Upload & Signed URLs
+WebApp --> ApiServer : HTTPS + Bearer JWT\n(/notes/structure, /notes/study-pack)
+
+[Auth Middleware\n(requireAuth + ws)] --> SupaAuth : Verify JWT
+[Daily Quota Guard\n(<= 30 calls/day)] --> DB : Query & insert ai_calls
+[Gemini Pipeline\n(Retry + Failover)] --> Gemini : Multimodal Prompt & JSON
+
+@enduml

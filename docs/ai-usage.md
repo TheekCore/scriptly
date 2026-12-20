@@ -170,3 +170,18 @@ This log records how artificial intelligence tools were used throughout the deve
   - Tested 360px mobile viewports to ensure minimum 44px touch targets on buttons.
   - Verified all 29 frontend tests and 18 backend tests pass (47 tests total).
 
+---
+
+## Post-M8 Enhancements & Milestone 9: Study Upgrades, Testing Suite & Final Documentation
+
+- **Date:** 2026-11-28 – 2026-12-15
+- **What was generated:**
+  - **Rich Academic Study Notes Upgrade (`prompts.js`, `pdf.js`, `NotePreview.jsx`, `NoteDetails.jsx`)**: Upgraded prompt and renderers to include ASCII Mind Maps, Learning Outcomes, Exam Definitions, `jspdf-autotable` structured tables, Memory Tricks (`🧠`), Real-World Examples, Self-Assessment Q&A, Strategic Exam Tips (`🎯`), and compact paper-saving spacing.
+  - **Dark Mode (`ThemeContext.jsx`, `themeHelpers.js`, `index.css`)**: Added class-based Tailwind dark theme across all pages and modals with OS preference fallback and zero-flash startup script.
+  - **Combined Subject PDF Export (`pdf.js`, `CombinedPdfModal.jsx`, `SubjectDetails.jsx`)**: Built shared pagination context (`createPdfContext`) fixing single/multi-page pagination and added Combined Study Guide & Quick Summary Pack exports with date-indexed TOCs.
+  - **Subject Memory Cards & Practice Quiz (`studyHelpers.js`, `SubjectStudy.jsx`, `routes/notes.js`)**: Built instant note-derived flashcards/quizzes plus optional Gemini-powered `POST /api/notes/study-pack` generation.
+  - **Milestone 9 Docs & Diagrams**: Created `docs/testing/test-plan.md`, `docs/testing/ai-evaluation.md`, `docs/diagrams/usecase.puml`, `docs/diagrams/activity.puml`, `docs/diagrams/architecture.puml`, `docs/sprints/sprint-9.md`, and finalized `README.md`.
+- **What was verified & adapted:**
+  - Fixed shared vertical `y` cursor pagination bug in `pdf.js` and verified multi-page output via automated Vitest assertions.
+  - Verified **23 backend unit tests**, **46 frontend unit tests** (**69 total passing**), and clean Vite production build.
+

@@ -1,0 +1,60 @@
+@startuml Scriptly Activity Diagram
+title Scriptly - Multimodal Lecture Note Capture to Study & Export Workflow
+
+start
+
+:Student opens Scriptly PWA and logs in;
+
+if (Subject exists?) then (no)
+  :Create new Subject with color tag;
+else (yes)
+  :Select Subject & Lecture Date;
+endif
+
+:Snap lecture photos (up to 5)\nand/or type rough shorthand keywords;
+
+:Client compresses images via HTML5 Canvas\n(max 1600px JPEG, 0.85 quality);
+
+:Send multipart/form-data + Bearer JWT\nto POST /api/notes/structure;
+
+partition "Backend Express API (scriptly-api)" {
+  :Verify Supabase JWT token;
+  if (Valid JWT?) then (no)
+    :Return 401 Unauthorized;
+    stop
+  endif
+
+  :Count today's rows in ai_calls (UTC);
+  if (Calls >= 30?) then (yes)
+    :Return 429 Daily Limit Reached;
+    stop
+  endif
+
+  :Validate files (JPG/PNG/WEBP <= 8MB)\nand text length (<= 5000 chars);
+  :Call Google Gemini with retry backoff\nand automatic model failover;
+}
+
+if (AI returned valid JSON?) then (no)
+  :Show friendly error notice;\nKeep user photos & typed text intact;
+  stop
+else (yes)
+  :Log usage row in ai_calls;
+  :Display structured NotePreview\n(Mind Map, Tables, (AI) tags, Unclear flags);
+endif
+
+if (Student clicks Save Note?) then (yes)
+  :Upload compressed photos to private\nSupabase 'uploads' bucket;
+  :Compute normalized search_text;
+  :Insert note record into Supabase notes table;
+endif
+
+fork
+  :View / Inline-Edit Note & Search Keywords;
+fork again
+  :Export Single Note PDF or\nCombined Multi-Day Subject PDF;
+fork again
+  :Practice Interactive Memory Cards\n& Multiple-Choice Quiz;
+end fork
+
+stop
+@enduml

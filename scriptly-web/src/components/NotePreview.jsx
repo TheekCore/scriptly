@@ -13,7 +13,6 @@ export default function NotePreview({
   const {
     title,
     summary,
-    mind_map,
     learning_outcomes = [],
     sections = [],
     self_assessment = [],
@@ -58,24 +57,6 @@ export default function NotePreview({
             </span>
           </div>
         </div>
-
-        {/* 0. Big Picture Mind Map (ASCII Diagram) */}
-        {mind_map && typeof mind_map === "string" && mind_map.trim() && (
-          <div className="bg-slate-900 dark:bg-slate-950 rounded-xl p-4 text-slate-100 font-mono text-xs overflow-x-auto shadow-inner border border-slate-800">
-            <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-800">
-              <span className="font-sans font-bold text-xs uppercase tracking-wider text-indigo-400 flex items-center space-x-1.5">
-                <span>🗺️</span>
-                <span>0. Big Picture Mind Map</span>
-              </span>
-              <span className="text-[10px] text-slate-400 font-sans">
-                Concept Hierarchy
-              </span>
-            </div>
-            <pre className="whitespace-pre leading-relaxed text-indigo-200">
-              {mind_map.trim()}
-            </pre>
-          </div>
-        )}
 
         {/* Learning Outcomes */}
         {Array.isArray(learning_outcomes) && learning_outcomes.length > 0 && (
@@ -191,6 +172,38 @@ export default function NotePreview({
                   ))}
                 </ul>
               )}
+
+              {/* Step-by-Step Worked Calculations (when present) */}
+              {Array.isArray(section.calculation_steps) &&
+                section.calculation_steps.length > 0 && (
+                  <div className="space-y-2.5">
+                    {section.calculation_steps.map((calc, cIdx) => (
+                      <div
+                        key={cIdx}
+                        className="p-3.5 bg-slate-900 dark:bg-slate-950 border border-slate-700 rounded-xl text-slate-100 space-y-2"
+                      >
+                        <div className="text-xs font-bold text-indigo-300 flex items-center space-x-1.5">
+                          <span>🧮</span>
+                          <span>{calc.title || "Worked Calculation"}</span>
+                        </div>
+                        {Array.isArray(calc.steps) && calc.steps.length > 0 && (
+                          <ol className="space-y-1 font-mono text-xs text-slate-200 pl-1">
+                            {calc.steps.map((step, stIdx) => (
+                              <li key={stIdx} className="leading-relaxed">
+                                {step}
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+                        {calc.final_answer && (
+                          <div className="pt-1.5 border-t border-slate-800 text-xs font-mono font-bold text-emerald-300">
+                            Answer: {calc.final_answer}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
 
               {/* Structured Table */}
               {section.table &&

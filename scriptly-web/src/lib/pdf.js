@@ -7,6 +7,64 @@ const PDF_TOP_START = 15;
 const PDF_BOTTOM_SAFE = 14;
 
 /**
+ * Sanitizes text for jsPDF's built-in Helvetica & Courier fonts (WinAnsi / Latin-1).
+ * Replaces common study emojis, arrows, and dashes with clean ASCII equivalents and
+ * strips unsupported Unicode emojis/symbols so PDF exports never show garbled characters.
+ * 
+ * @param {string} input
+ * @returns {string}
+ */
+export function sanitizePdfText(input = "") {
+  if (input === null || input === undefined) return "";
+  let text = String(input);
+
+  // Replace common study emojis with clean readable text tags
+  const replacements = [
+    [/⭐/g, "[Exam] "],
+    [/🧠/g, "[Memory Trick] "],
+    [/📌/g, "[Example] "],
+    [/🎯/g, "[Exam Tip] "],
+    [/⚠️?/g, "[Warning] "],
+    [/✅/g, "[Yes] "],
+    [/❌/g, "[No] "],
+    [/🧮/g, "[Calc] "],
+    [/[📅💡🗺️✍️📚📝🔍📸📄🗑️✨]/g, ""],
+    [/→/g, "->"],
+    [/←/g, "<-"],
+    [/↔/g, "<->"],
+    [/⇒/g, "=>"],
+    [/[–—]/g, "-"],
+    [/[“”]/g, '"'],
+    [/[‘’]/g, "'"],
+    [/≤/g, "<="],
+    [/≥/g, ">="],
+    [/≠/g, "!="],
+    [/×/g, "x"],
+    [/÷/g, "/"],
+  ];
+
+  for (const [pattern, replacement] of replacements) {
+    text = text.replace(pattern, replacement);
+  }
+
+  // Strip any remaining surrogate-pair emojis, pictographs, variation selectors, ZWJ
+  text = text.replace(
+    /[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\uFE0E\uFE0F\u200D]/gu,
+    ""
+  );
+
+  // Strip any remaining non-WinAnsi characters (> 0xFF except bullet • \u2022)
+  text = text.replace(/[^\x09\x0A\x0D\x20-\xFF\u2022]/g, "");
+
+  // Clean up duplicate spaces introduced by stripped emojis (while preserving newlines)
+  return text
+    .split("\n")
+    .map((line) => line.replace(/ {2,}/g, " ").trimEnd())
+    .join("\n")
+    .trim();
+}
+
+/**
  * Generates a clean, safe filename for a single note PDF.
  * Strips special characters, converts spaces to underscores, and caps at 40 chars.
  * 
@@ -14,7 +72,7 @@ const PDF_BOTTOM_SAFE = 14;
  * @returns {string} e.g. "Software_Architecture_Patterns.pdf"
  */
 export function generatePdfFilename(title) {
-  const cleanTitle = (title || "Lecture_Note")
+  const cleanTitle = sanitizePdfText(title || "Lecture_Note")
     .replace(/[^a-zA-Z0-9_\- ]/g, "")
     .replace(/\s+/g, "_")
     .substring(0, 40);
@@ -31,7 +89,7 @@ export function generatePdfFilename(title) {
  */
 export function generateCombinedPdfFilename(subjectName, summaryOnly = false) {
   const cleanSubject =
-    (subjectName || "Subject")
+    sanitizePdfText(subjectName || "Subject")
       .replace(/[^a-zA-Z0-9_\- ]/g, "")
       .replace(/\s+/g, "_")
       .substring(0, 30) || "Subject";
@@ -108,6 +166,10 @@ function applyHeadersAndFooters(doc, headerLeft, headerRight, footerLabel) {
   const pageHeight = doc.internal.pageSize.getHeight();
   const totalPages = doc.internal.getNumberOfPages();
 
+  const safeLeft = sanitizePdfText(headerLeft);
+  const safeRight = sanitizePdfText(headerRight);
+  const safeFooter = sanitizePdfText(footerLabel);
+
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
     doc.setFont("helvetica", "normal");
@@ -115,12 +177,12 @@ function applyHeadersAndFooters(doc, headerLeft, headerRight, footerLabel) {
     doc.setTextColor(140, 140, 140);
 
     // Running Header
-    doc.text(headerLeft, PDF_MARGIN, 8.5);
-    doc.text(headerRight, pageWidth - PDF_MARGIN, 8.5, { align: "right" });
+    doc.text(safeLeft, PDF_MARGIN, 8.5);
+    doc.text(safeRight, pageWidth - PDF_MARGIN, 8.5, { align: "right" });
 
     // Running Footer
     doc.text(
-      `Page ${i} of ${totalPages} • ${footerLabel}`,
+      `Page ${i} of ${totalPages} • ${safeFooter}`,
       pageWidth / 2,
       pageHeight - 6,
       { align: "center" }
@@ -134,40 +196,6 @@ function applyHeadersAndFooters(doc, headerLeft, headerRight, footerLabel) {
 function renderNoteBody(ctx, note, { summaryOnly = false } = {}) {
   const { doc, margin, contentWidth } = ctx;
   const content = note.content || {};
-
-  // Mind Map (skipped in condensed summary-only mode)
-  const mindMap = content.mind_map;
-  if (!summaryOnly && mindMap && typeof mindMap === "string" && mindMap.trim()) {
-    ctx.checkPageBreak(24);
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9.5);
-    doc.setTextColor(30, 41, 59);
-    doc.text("Big Picture (Mind Map)", margin, ctx.y);
-    ctx.y += 3.5;
-
-    doc.setFont("courier", "normal");
-    doc.setFontSize(7);
-    doc.setTextColor(51, 65, 85);
-
-    const mapLines = doc.splitTextToSize(mindMap.trim(), contentWidth - 6);
-    const boxHeight = mapLines.length * 3.2 + 4;
-
-    // Fit box on next page if it exceeds remaining space (unless box itself > 1 page)
-    if (boxHeight < ctx.maxY - PDF_TOP_START) {
-      ctx.checkPageBreak(boxHeight + 2);
-    } else {
-      ctx.checkPageBreak(20);
-    }
-
-    doc.setFillColor(248, 250, 252);
-    doc.setDrawColor(226, 232, 240);
-    doc.setLineWidth(0.3);
-    doc.roundedRect(margin, ctx.y - 1, contentWidth, boxHeight, 1.5, 1.5, "FD");
-
-    doc.text(mapLines, margin + 3, ctx.y + 2.5);
-    ctx.y += boxHeight + 3.5;
-  }
 
   // Learning Outcomes
   const outcomes = content.learning_outcomes;
@@ -185,7 +213,7 @@ function renderNoteBody(ctx, note, { summaryOnly = false } = {}) {
     doc.setTextColor(51, 65, 85);
 
     for (let idx = 0; idx < outcomes.length; idx++) {
-      const outcomeText = `${idx + 1}. ${outcomes[idx]}`;
+      const outcomeText = sanitizePdfText(`${idx + 1}. ${outcomes[idx]}`);
       const oLines = doc.splitTextToSize(outcomeText, contentWidth - 4);
       const needed = oLines.length * 3.6 + 1;
       ctx.checkPageBreak(needed);
@@ -196,7 +224,7 @@ function renderNoteBody(ctx, note, { summaryOnly = false } = {}) {
   }
 
   // Summary Box
-  const summary = content.summary;
+  const summary = sanitizePdfText(content.summary);
   if (summary) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.5);
@@ -224,7 +252,7 @@ function renderNoteBody(ctx, note, { summaryOnly = false } = {}) {
     ctx.y += boxHeight + 4;
   }
 
-  // Sections (Points, Exam Definitions, Tables, Memory Tricks, Examples)
+  // Sections (Points, Exam Definitions, Worked Calculations, Tables, Memory Tricks, Examples)
   const sections = content.sections || [];
   for (const section of sections) {
     ctx.checkPageBreak(18);
@@ -237,15 +265,17 @@ function renderNoteBody(ctx, note, { summaryOnly = false } = {}) {
     doc.setFillColor(79, 70, 229);
     doc.rect(margin, ctx.y - 3.2, 1.8, 4.2, "F");
 
-    const headingLines = doc.splitTextToSize(section.heading || "Section", contentWidth - 5);
+    const headingText = sanitizePdfText(section.heading || "Section");
+    const headingLines = doc.splitTextToSize(headingText, contentWidth - 5);
     doc.text(headingLines, margin + 3.5, ctx.y);
     ctx.y += headingLines.length * 4.4 + 0.5;
 
     // Exam Definition in simple English
     if (section.exam_definition) {
+      const defText = sanitizePdfText(section.exam_definition);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8.5);
-      const defLines = doc.splitTextToSize(section.exam_definition, contentWidth - 8);
+      const defLines = doc.splitTextToSize(defText, contentWidth - 8);
       const defHeight = defLines.length * 3.8 + 3.5;
 
       ctx.checkPageBreak(defHeight + 3);
@@ -269,11 +299,12 @@ function renderNoteBody(ctx, note, { summaryOnly = false } = {}) {
       const pointsToRender = summaryOnly ? points.slice(0, 3) : points;
       for (const point of pointsToRender) {
         const isAi = Boolean(point.ai_added);
-        const pointText = isAi ? `${point.text} (AI)` : point.text;
+        const rawPoint = sanitizePdfText(point.text || "");
+        const pointText = isAi ? `${rawPoint} (AI)` : rawPoint;
 
         doc.setFont("helvetica", isAi ? "italic" : "normal");
         doc.setFontSize(8.5);
-        const lines = doc.splitTextToSize(pointText || "", contentWidth - 7);
+        const lines = doc.splitTextToSize(pointText, contentWidth - 7);
         const needed = lines.length * 3.8 + 1.4;
 
         ctx.checkPageBreak(needed);
@@ -287,6 +318,65 @@ function renderNoteBody(ctx, note, { summaryOnly = false } = {}) {
       }
     }
 
+    // Step-by-Step Worked Calculations (rendered cleanly in monospace Courier)
+    if (!summaryOnly && Array.isArray(section.calculation_steps) && section.calculation_steps.length > 0) {
+      for (const calc of section.calculation_steps) {
+        const calcTitle = sanitizePdfText(calc?.title || "Worked Calculation");
+        const stepLines = [];
+        if (Array.isArray(calc?.steps)) {
+          for (const s of calc.steps) {
+            const wrapped = doc.splitTextToSize(sanitizePdfText(s), contentWidth - 8);
+            stepLines.push(...wrapped);
+          }
+        }
+        const finalAns = calc?.final_answer
+          ? sanitizePdfText(`Answer: ${calc.final_answer}`)
+          : "";
+
+        const boxHeight =
+          6 +
+          stepLines.length * 3.6 +
+          (finalAns ? 5.5 : 1.5);
+
+        if (boxHeight < ctx.maxY - PDF_TOP_START) {
+          ctx.checkPageBreak(boxHeight + 3);
+        } else {
+          ctx.checkPageBreak(20);
+        }
+
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(148, 163, 184);
+        doc.setLineWidth(0.3);
+        doc.roundedRect(margin, ctx.y - 1, contentWidth, boxHeight, 1.2, 1.2, "FD");
+
+        // Calculation Title
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.5);
+        doc.setTextColor(55, 48, 163);
+        doc.text(calcTitle, margin + 3, ctx.y + 2.8);
+        let innerY = ctx.y + 6.5;
+
+        // Steps
+        doc.setFont("courier", "normal");
+        doc.setFontSize(7.5);
+        doc.setTextColor(30, 41, 59);
+        if (stepLines.length > 0) {
+          doc.text(stepLines, margin + 3, innerY);
+          innerY += stepLines.length * 3.6;
+        }
+
+        // Final Answer
+        if (finalAns) {
+          doc.setFont("courier", "bold");
+          doc.setFontSize(8);
+          doc.setTextColor(6, 95, 70);
+          doc.text(finalAns, margin + 3, innerY + 1.5);
+        }
+
+        ctx.y += boxHeight + 3;
+      }
+    }
+
     // Structured Table
     if (
       !summaryOnly &&
@@ -297,10 +387,15 @@ function renderNoteBody(ctx, note, { summaryOnly = false } = {}) {
       section.table.rows.length > 0
     ) {
       ctx.checkPageBreak(22);
+      const safeHeaders = section.table.headers.map((h) => sanitizePdfText(h));
+      const safeRows = section.table.rows.map((row) =>
+        Array.isArray(row) ? row.map((cell) => sanitizePdfText(cell)) : []
+      );
+
       autoTable(doc, {
         startY: ctx.y + 1,
-        head: [section.table.headers],
-        body: section.table.rows,
+        head: [safeHeaders],
+        body: safeRows,
         margin: {
           top: PDF_TOP_START,
           bottom: PDF_BOTTOM_SAFE,
@@ -333,9 +428,10 @@ function renderNoteBody(ctx, note, { summaryOnly = false } = {}) {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
 
-      const trickText = section.memory_trick.startsWith("🧠")
-        ? section.memory_trick
-        : `Memory trick: ${section.memory_trick}`;
+      const cleanedTrick = sanitizePdfText(section.memory_trick);
+      const trickText = /^\[?Memory trick/i.test(cleanedTrick)
+        ? cleanedTrick
+        : `Memory trick: ${cleanedTrick}`;
       const trickLines = doc.splitTextToSize(trickText, contentWidth - 6);
       const trickHeight = trickLines.length * 3.6 + 3.2;
 
@@ -357,7 +453,8 @@ function renderNoteBody(ctx, note, { summaryOnly = false } = {}) {
         doc.setFont("helvetica", "italic");
         doc.setFontSize(8);
 
-        const exText = ex.startsWith("📌") || ex.startsWith("Example") ? ex : `Example: ${ex}`;
+        const cleanedEx = sanitizePdfText(ex);
+        const exText = /^\[?Example/i.test(cleanedEx) ? cleanedEx : `Example: ${cleanedEx}`;
         const exLines = doc.splitTextToSize(exText, contentWidth - 6);
         const exHeight = exLines.length * 3.6 + 3;
 
@@ -390,8 +487,8 @@ function renderNoteBody(ctx, note, { summaryOnly = false } = {}) {
 
     const quizRows = selfAssessment.map((q, idx) => [
       String(idx + 1),
-      q.question || "",
-      q.answer || "",
+      sanitizePdfText(q.question || ""),
+      sanitizePdfText(q.answer || ""),
     ]);
 
     autoTable(doc, {
@@ -427,12 +524,12 @@ function renderNoteBody(ctx, note, { summaryOnly = false } = {}) {
   }
 
   // Strategic Exam Tip
-  const examTip = content.exam_tip;
+  const examTip = sanitizePdfText(content.exam_tip);
   if (examTip) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
 
-    const tipText = examTip.startsWith("🎯") ? examTip : `Exam Strategy Tip: ${examTip}`;
+    const tipText = /^\[?Exam/i.test(examTip) ? examTip : `Exam Strategy Tip: ${examTip}`;
     const tipLines = doc.splitTextToSize(tipText, contentWidth - 6);
     const tipHeight = tipLines.length * 3.6 + 3.5;
 
@@ -454,9 +551,11 @@ function renderNoteBody(ctx, note, { summaryOnly = false } = {}) {
     doc.setFont("helvetica", "italic");
     doc.setFontSize(8);
 
-    const unclearText = `The AI could not decipher the following phrases with certainty: ${unclear
-      .map((w) => `"${w}"`)
-      .join(", ")}`;
+    const unclearText = sanitizePdfText(
+      `The AI could not decipher the following phrases with certainty: ${unclear
+        .map((w) => `"${w}"`)
+        .join(", ")}`
+    );
     const unclearLines = doc.splitTextToSize(unclearText, contentWidth - 6);
     const boxHeight = unclearLines.length * 3.6 + 4;
 
@@ -501,12 +600,14 @@ export function buildNotePdfDocument({ note, subjectName = "General" }) {
 
   const ctx = createPdfContext(doc);
   const { margin, pageWidth, contentWidth } = ctx;
+  const safeSubject = sanitizePdfText(subjectName);
+  const safeTitle = sanitizePdfText(note.title || "Untitled Lecture Note");
 
   // 1. Top Subject & Lecture Date Bar
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
   doc.setTextColor(79, 70, 229);
-  doc.text(subjectName.toUpperCase(), margin, ctx.y);
+  doc.text(safeSubject.toUpperCase(), margin, ctx.y);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
@@ -525,7 +626,7 @@ export function buildNotePdfDocument({ note, subjectName = "General" }) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
   doc.setTextColor(20, 25, 40);
-  const titleLines = doc.splitTextToSize(note.title || "Untitled Lecture Note", contentWidth);
+  const titleLines = doc.splitTextToSize(safeTitle, contentWidth);
   doc.text(titleLines, margin, ctx.y);
   ctx.y += titleLines.length * 6 + 2;
 
@@ -540,7 +641,7 @@ export function buildNotePdfDocument({ note, subjectName = "General" }) {
   doc.setFontSize(7.5);
   doc.setTextColor(71, 85, 105);
   doc.text(
-    "Guide: (AI) = Supplemented textbook detail  •  Tables, Memory Tricks & Examples included",
+    "Guide: (AI) = Supplemented textbook detail  •  Tables, Calculations, Memory Tricks & Examples included",
     margin + 3,
     ctx.y + 3
   );
@@ -553,7 +654,7 @@ export function buildNotePdfDocument({ note, subjectName = "General" }) {
   applyHeadersAndFooters(
     doc,
     "Scriptly • Study Guide",
-    `${subjectName} • ${formatDisplayDate(note.lecture_date)}`,
+    `${safeSubject} • ${formatDisplayDate(note.lecture_date)}`,
     "Module TICT3153 • Scriptly Study Notes"
   );
 
@@ -600,6 +701,7 @@ export function buildCombinedNotesPdfDocument({
 
   const ctx = createPdfContext(doc);
   const { margin, pageWidth, contentWidth } = ctx;
+  const safeSubject = sanitizePdfText(subjectName);
   const modeLabel = summaryOnly ? "Quick Revision Summary Pack" : "Complete Combined Study Notes";
 
   // Compute Date Range
@@ -609,7 +711,7 @@ export function buildCombinedNotesPdfDocument({
     .sort();
   const dateRangeText =
     validDates.length > 1 && validDates[0] !== validDates[validDates.length - 1]
-      ? `${formatDisplayDate(validDates[0])} – ${formatDisplayDate(validDates[validDates.length - 1])}`
+      ? `${formatDisplayDate(validDates[0])} - ${formatDisplayDate(validDates[validDates.length - 1])}`
       : validDates.length >= 1
       ? formatDisplayDate(validDates[0])
       : "All Dates";
@@ -618,7 +720,7 @@ export function buildCombinedNotesPdfDocument({
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
   doc.setTextColor(79, 70, 229);
-  doc.text(`${subjectName.toUpperCase()} • ${modeLabel.toUpperCase()}`, margin, ctx.y);
+  doc.text(`${safeSubject.toUpperCase()} • ${modeLabel.toUpperCase()}`, margin, ctx.y);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
@@ -638,8 +740,8 @@ export function buildCombinedNotesPdfDocument({
   doc.setFontSize(16);
   doc.setTextColor(20, 25, 40);
   const packTitle = summaryOnly
-    ? `${subjectName} — Quick Revision Summary`
-    : `${subjectName} — Combined Study Guide`;
+    ? `${safeSubject} - Quick Revision Summary`
+    : `${safeSubject} - Combined Study Guide`;
   const titleLines = doc.splitTextToSize(packTitle, contentWidth);
   doc.text(titleLines, margin, ctx.y);
   ctx.y += titleLines.length * 6 + 2;
@@ -667,14 +769,17 @@ export function buildCombinedNotesPdfDocument({
   doc.text("Lecture Index (By Date)", margin, ctx.y);
   ctx.y += 2.5;
 
-  const indexRows = sortedNotes.map((n, idx) => [
-    String(idx + 1),
-    formatDisplayDate(n.lecture_date),
-    n.title || "Untitled Lecture Note",
-    summaryOnly
-      ? (n.content?.summary || "").substring(0, 90) + ((n.content?.summary || "").length > 90 ? "..." : "")
-      : `${(n.content?.sections || []).length} sections`,
-  ]);
+  const indexRows = sortedNotes.map((n, idx) => {
+    const cleanSummary = sanitizePdfText(n.content?.summary || "");
+    return [
+      String(idx + 1),
+      formatDisplayDate(n.lecture_date),
+      sanitizePdfText(n.title || "Untitled Lecture Note"),
+      summaryOnly
+        ? cleanSummary.substring(0, 90) + (cleanSummary.length > 90 ? "..." : "")
+        : `${(n.content?.sections || []).length} sections`,
+    ];
+  });
 
   autoTable(doc, {
     startY: ctx.y,
@@ -723,7 +828,7 @@ export function buildCombinedNotesPdfDocument({
       ctx.checkPageBreak(36);
     }
 
-    const noteTitle = note.title || "Untitled Lecture Note";
+    const noteTitle = sanitizePdfText(note.title || "Untitled Lecture Note");
     const dateBadge = `Lecture Date: ${formatDisplayDate(note.lecture_date)}`;
 
     doc.setFont("helvetica", "bold");
@@ -775,8 +880,8 @@ export function buildCombinedNotesPdfDocument({
   applyHeadersAndFooters(
     doc,
     "Scriptly • Combined Study Pack",
-    `${subjectName} (${sortedNotes.length} ${sortedNotes.length === 1 ? "Lecture" : "Lectures"})`,
-    `${subjectName} • Scriptly Combined Study Pack`
+    `${safeSubject} (${sortedNotes.length} ${sortedNotes.length === 1 ? "Lecture" : "Lectures"})`,
+    `${safeSubject} • Scriptly Combined Study Pack`
   );
 
   return doc;

@@ -3,17 +3,17 @@
  * publication-grade, comprehensive university study notes.
  * 
  * Generates:
- * - Big Picture ASCII Mind Map
  * - Learning Outcomes
  * - Concise Summary
- * - Numbered Sections with Exam Importance (⭐)
+ * - Numbered Sections with Exam Importance
  * - Exam Definitions in Simple English
  * - Dense, High-Yield Explanations & Points
+ * - Step-by-Step Worked Calculations (when math/bitwise/algorithmic)
  * - Comparison & Classification Tables
- * - Memory Tricks & Mnemonics (🧠)
+ * - Memory Tricks & Mnemonics
  * - Real-World & Intuitive Examples
  * - Self-Assessment Exam Prep Questions & Answers
- * - Strategic Exam Tips (🎯)
+ * - Strategic Exam Tips
  * 
  * @param {string} subject - Name of the academic subject (e.g. "Software Engineering")
  * @param {string} text - Raw keyword or lecture text typed by the student
@@ -29,41 +29,54 @@ Convert the student's rough notes into a complete, beautiful, exam-ready study g
 
 STRICT PEDAGOGICAL REQUIREMENTS:
 1. PRESERVE & EXPAND: Keep EVERY concept, keyword, and formula from the student's input. Expand each with standard textbook explanations, clear definitions, and concrete examples.
-2. BIG PICTURE MIND MAP: Create an ASCII text tree or flow diagram summarizing the topic structure at a glance.
-3. LEARNING OUTCOMES: Provide 3 to 5 clear, actionable learning outcomes.
-4. EXAM DEFINITIONS: For each key concept, give a crisp 1-2 sentence definition in simple, crystal-clear English (e.g. "Term = definition stating facts without jumping to solutions.").
-5. COMPACT EXPLANATIONS: Provide high-yield, compact points explaining the "Why", "How", and core rules. Avoid fluff or excessive empty spacing.
+2. LEARNING OUTCOMES: Provide 3 to 5 clear, actionable learning outcomes.
+3. EXAM DEFINITIONS: For each key concept, give a crisp 1-2 sentence definition in simple, crystal-clear English (e.g. "Term = definition stating facts without jumping to solutions.").
+4. COMPACT EXPLANATIONS: Provide high-yield, compact points explaining the "Why", "How", and core rules. Avoid fluff or excessive empty spacing.
+5. STEP-BY-STEP CALCULATIONS (AUTOMATIC WHEN NEEDED): Whenever the topic or input involves math, binary/bitwise operations (AND, OR, XOR, bit shifts, bitwise addition/subtraction), number base conversions, subnetting, truth tables, Big-O/complexity, or formulas, ALWAYS include "calculation_steps" with every intermediate step clearly worked out (aligned digits/bits, carry bits, intermediate values, and final answer) even if the student did not explicitly ask for steps. If a section is purely theoretical with no calculations, set "calculation_steps": [].
 6. TABLES: Whenever there are steps, comparisons, advantages/disadvantages, theories, or classifications, FORMAT THEM AS A TABLE with clear column headers and structured rows!
-7. MEMORY TRICKS (🧠): Provide clever mnemonics, acronyms, or memory aids for lists and steps (e.g., 🧠 Memory trick: "Please Ask Every Intelligent Reader" -> Problem, Alternatives, Evaluate, Implement, Review).
+7. MEMORY TRICKS: Provide clever mnemonics, acronyms, or memory aids for lists and steps (e.g., Memory trick: "Please Ask Every Intelligent Reader" -> Problem, Alternatives, Evaluate, Implement, Review).
 8. REAL-WORLD EXAMPLES: Provide 1-2 realistic, practical examples showing how the concepts apply in real situations.
 9. SELF-ASSESSMENT QUIZ: Include 3 to 5 rapid-fire exam questions (True/False, Fill in the blanks, or Short Answer) with exact answers.
-10. EXAM TIP (🎯): Provide a practical tip on how examiners test this topic and how to frame the answer.
+10. EXAM TIP: Provide a practical tip on how examiners test this topic and how to frame the answer.
 11. ACADEMIC HONESTY: Mark "ai_added": true for every definition, explanation point, or example supplemented by AI from textbook knowledge. Set "ai_added": false for points directly originating from the student's text.
 12. UNCLEAR HANDWRITING: If any handwriting or scribbles cannot be read with certainty, list them in "unclear" and NEVER guess.
+13. NO EMOJIS OR ASCII DIAGRAMS: Do NOT include Unicode emojis or ASCII tree/mind-map diagrams in your output; use plain, clean English text and tables instead.
 
 OUTPUT JSON FORMAT (Return ONLY valid JSON in exactly this shape, with no extra text):
-{"title": string, "summary": string, "sections": [{"heading": string, "exam_definition": string, "points": [{"text": string, "ai_added": boolean}], "examples": [string], "memory_trick": string, "table": {"headers": [string], "rows": [[string]]}}], "mind_map": string, "learning_outcomes": [string], "self_assessment": [{"question": string, "answer": string}], "exam_tip": string, "unclear": [string]}
+{"title": string, "summary": string, "sections": [{"heading": string, "exam_definition": string, "points": [{"text": string, "ai_added": boolean}], "calculation_steps": [{"title": string, "steps": [string], "final_answer": string}], "examples": [string], "memory_trick": string, "table": {"headers": [string], "rows": [[string]]}}], "learning_outcomes": [string], "self_assessment": [{"question": string, "answer": string}], "exam_tip": string, "unclear": [string]}
 
 Example JSON values:
 {
   "title": "Module Code - Topic Title Study Notes",
   "summary": "3 to 5 sentence high-yield summary of the entire lecture.",
-  "mind_map": "ASCII tree diagram of the topic structure",
   "learning_outcomes": [
     "Use the 5-step process...",
-    "Compare core approaches..."
+    "Perform step-by-step bitwise operations..."
   ],
   "sections": [
     {
-      "heading": "1. ⭐ Topic Heading",
+      "heading": "1. Topic Heading (High Exam Yield)",
       "exam_definition": "Key Term = simple English definition.",
       "points": [
         { "text": "Detailed explanation point explaining rules, context, or mechanics.", "ai_added": true }
       ],
+      "calculation_steps": [
+        {
+          "title": "Worked Example: Bitwise Addition (1011 + 0110)",
+          "steps": [
+            "Step 1: Align bits from right to left: 1011 (11) and 0110 (6).",
+            "Step 2: Bit 0 (rightmost): 1 + 0 = 1, carry = 0.",
+            "Step 3: Bit 1: 1 + 1 = 0, carry = 1.",
+            "Step 4: Bit 2: 0 + 1 + carry(1) = 0, carry = 1.",
+            "Step 5: Bit 3: 1 + 0 + carry(1) = 0, carry = 1 -> overflow bit 1."
+          ],
+          "final_answer": "10001 (Decimal: 17)"
+        }
+      ],
       "examples": [
         "Example: Real-world scenario illustrating the concept."
       ],
-      "memory_trick": "🧠 Memory trick: Acronym -> Meaning.",
+      "memory_trick": "Memory trick: Acronym -> Meaning.",
       "table": {
         "headers": ["Step / Item", "Name", "One-line Meaning"],
         "rows": [

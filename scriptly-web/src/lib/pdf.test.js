@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  sanitizePdfText,
   generatePdfFilename,
   generateCombinedPdfFilename,
   sortNotesForPdf,
@@ -8,6 +9,22 @@ import {
   exportNoteToPdf,
   exportCombinedNotesToPdf,
 } from "./pdf.js";
+
+describe("PDF Text Sanitizer (sanitizePdfText)", () => {
+  it("replaces common study emojis and Unicode arrows with clean PDF-safe text", () => {
+    expect(sanitizePdfText("⭐ Important → Check 🧠 Trick")).toBe(
+      "[Exam] Important -> Check [Memory Trick] Trick"
+    );
+    expect(sanitizePdfText("📌 Example: A ≤ B × C")).toBe(
+      "[Example] Example: A <= B x C"
+    );
+  });
+
+  it("strips unsupported pictograph emojis without leaving garbled bytes", () => {
+    expect(sanitizePdfText("Hello 🚀🎉 World")).toBe("Hello World");
+    expect(sanitizePdfText(null)).toBe("");
+  });
+});
 
 describe("PDF Export Helper (generatePdfFilename)", () => {
   it("converts spaces to underscores and appends .pdf", () => {

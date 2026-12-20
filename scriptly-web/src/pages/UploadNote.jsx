@@ -159,7 +159,9 @@ export default function UploadNote() {
       });
 
       const backendUrl = getBackendUrl();
-      const token = session?.access_token;
+      // Always fetch freshest session token in case the access token was auto-refreshed
+      const { data: latestSessionData } = await supabase.auth.getSession();
+      const token = latestSessionData?.session?.access_token || session?.access_token;
 
       if (!token) {
         throw new Error("You must be logged in to generate structured notes.");
@@ -176,6 +178,11 @@ export default function UploadNote() {
       const responseData = await response.json();
 
       if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error(
+            responseData.message || "Your login session expired. Please log out and log back in."
+          );
+        }
         if (response.status === 429) {
           throw new Error("Daily AI limit reached (30 requests/day). Please try again tomorrow.");
         }
